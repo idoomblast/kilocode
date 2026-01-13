@@ -320,6 +320,7 @@ const vsCodeLmSchema = baseProviderSettingsSchema.extend({
 			id: z.string().optional(),
 		})
 		.optional(),
+	vsCodeLmUseImageSupport: z.boolean().optional(), // kilocode_change
 })
 
 const lmStudioSchema = baseProviderSettingsSchema.extend({

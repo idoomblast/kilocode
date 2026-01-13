@@ -510,7 +510,7 @@ export class VsCodeLmHandler extends BaseProvider implements SingleCompletionHan
 					typeof this.client.maxInputTokens === "number"
 						? Math.max(0, this.client.maxInputTokens)
 						: openAiModelInfoSaneDefaults.contextWindow,
-				supportsImages: false, // VSCode Language Model API currently doesn't support image inputs
+				supportsImages: this.options.vsCodeLmUseImageSupport ?? false, // kilocode_change
 				supportsPromptCache: true,
 				inputPrice: 0,
 				outputPrice: 0,
@@ -531,6 +531,7 @@ export class VsCodeLmHandler extends BaseProvider implements SingleCompletionHan
 			id: fallbackId,
 			info: {
 				...openAiModelInfoSaneDefaults,
+				supportsImages: this.options.vsCodeLmUseImageSupport ?? false, // kilocode_change
 				description: `VSCode Language Model (Fallback): ${fallbackId}`,
 			},
 		}

@@ -87,6 +87,25 @@ export function convertToVsCodeLmMessages(
 					// Convert non-tool messages to TextParts after tool messages
 					...nonToolMessages.map((part) => {
 						if (part.type === "image") {
+							// kilocode_change start
+							const api = vscode as any
+							if (
+								api.LanguageModelDataPart &&
+								api.LanguageModelDataPart.image &&
+								part.source?.type === "base64" &&
+								part.source.data &&
+								part.source.media_type
+							) {
+								try {
+									return api.LanguageModelDataPart.image(
+										Buffer.from(part.source.data, "base64"),
+										part.source.media_type,
+									)
+								} catch (e) {
+									console.error("Error creating LanguageModelDataPart image:", e)
+								}
+							}
+							// kilocode_change end
 							return new vscode.LanguageModelTextPart(
 								// kilocode_change begin support type==url
 								`[Image (${part.source?.type || "Unknown source-type"}): ${part.source?.type === "url" ? "URL" : part.source?.media_type || "unknown media-type"} not supported by VSCode LM API]`,
@@ -98,7 +117,7 @@ export function convertToVsCodeLmMessages(
 				]
 
 				// Add single user message with all content parts
-				vsCodeLmMessages.push(vscode.LanguageModelChatMessage.User(contentParts))
+				vsCodeLmMessages.push(vscode.LanguageModelChatMessage.User(contentParts as any))
 				break
 			}
 

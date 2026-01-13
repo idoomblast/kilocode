@@ -1156,7 +1156,13 @@ export const webviewMessageHandler = async (
 
 			break
 		case "requestVsCodeLmModels":
-			const vsCodeLmModels = await getVsCodeLmModels()
+			const vsCodeLmModels = (await getVsCodeLmModels()).map((model) => ({
+				vendor: model.vendor,
+				family: model.family,
+				version: model.version,
+				id: model.id,
+				name: model.name,
+			}))
 			// TODO: Cache like we do for OpenRouter, etc?
 			provider.postMessageToWebview({ type: "vsCodeLmModels", vsCodeLmModels })
 			break

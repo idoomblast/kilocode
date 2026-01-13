@@ -1,10 +1,13 @@
 import { useState, useCallback } from "react"
 import { useEvent } from "react-use"
-import { LanguageModelChatSelector } from "vscode"
+
+// kilocode_change start
+import { Checkbox } from "vscrui"
+// kilocode_change end
 
 import type { ProviderSettings } from "@roo-code/types"
 
-import { ExtensionMessage } from "@roo/ExtensionMessage"
+import { ExtensionMessage, LanguageModelChatSelector } from "@roo/ExtensionMessage"
 
 import { useAppTranslation } from "@src/i18n/TranslationContext"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@src/components/ui"
@@ -19,7 +22,8 @@ type VSCodeLMProps = {
 export const VSCodeLM = ({ apiConfiguration, setApiConfigurationField }: VSCodeLMProps) => {
 	const { t } = useAppTranslation()
 
-	const [vsCodeLmModels, setVsCodeLmModels] = useState<LanguageModelChatSelector[]>([])
+	/* kilocode_change */
+	const [vsCodeLmModels, setVsCodeLmModels] = useState<(LanguageModelChatSelector & { name?: string })[]>([])
 
 	const handleInputChange = useCallback(
 		<K extends keyof ProviderSettings, E>(
@@ -54,23 +58,37 @@ export const VSCodeLM = ({ apiConfiguration, setApiConfigurationField }: VSCodeL
 				{vsCodeLmModels.length > 0 ? (
 					<Select
 						value={
-							apiConfiguration?.vsCodeLmModelSelector
-								? `${apiConfiguration.vsCodeLmModelSelector.vendor ?? ""}/${apiConfiguration.vsCodeLmModelSelector.family ?? ""}`
-								: ""
+							apiConfiguration?.vsCodeLmModelSelector?.id ||
+							(apiConfiguration?.vsCodeLmModelSelector
+								? vsCodeLmModels.find(
+										(m) =>
+											m.vendor === apiConfiguration?.vsCodeLmModelSelector?.vendor &&
+											m.family === apiConfiguration?.vsCodeLmModelSelector?.family,
+									)?.id
+								: "") ||
+							""
 						}
 						onValueChange={handleInputChange("vsCodeLmModelSelector", (value) => {
-							const [vendor, family] = value.split("/")
-							return { vendor, family }
+							const model = vsCodeLmModels.find((m) => m.id === value)
+							if (model) {
+								return {
+									vendor: model.vendor,
+									family: model.family,
+									version: model.version,
+									id: model.id,
+								}
+							}
+							return {}
 						})}>
 						<SelectTrigger className="w-full">
 							<SelectValue placeholder={t("settings:common.select")} />
 						</SelectTrigger>
 						<SelectContent>
 							{vsCodeLmModels.map((model) => (
-								<SelectItem
-									key={`${model.vendor}/${model.family}`}
-									value={`${model.vendor}/${model.family}`}>
-									{`${model.vendor} - ${model.family}`}
+								<SelectItem key={`${model.vendor}-${model.id}`} value={model.id ?? ""}>
+									{model.name
+										? `${model.vendor} / ${model.name}`
+										: `${model.vendor} - ${model.family}`}
 								</SelectItem>
 							))}
 						</SelectContent>
@@ -84,6 +102,15 @@ export const VSCodeLM = ({ apiConfiguration, setApiConfigurationField }: VSCodeL
 					/* kilocode_change end */
 				)}
 			</div>
+			{/* kilocode_change start */}
+			<div className="flex items-center gap-2 mt-4 mb-4">
+				<Checkbox
+					checked={apiConfiguration.vsCodeLmUseImageSupport ?? false}
+					onChange={handleInputChange("vsCodeLmUseImageSupport", (checked) => checked)}>
+					<span className="font-medium">{t("settings:providers.customModel.imageSupport.label")}</span>
+				</Checkbox>
+			</div>
+			{/* kilocode_change end */}
 			<div className="text-sm text-vscode-errorForeground">{t("settings:providers.vscodeLmWarning")}</div>
 		</>
 	)
